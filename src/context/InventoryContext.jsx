@@ -7,7 +7,7 @@ const blankProfile = {
   name: '',
   email: '',
   phone: '',
-  role: 'Gerente de Estoque',
+  role: 'Funcionário',
   memberSince: '',
   status: 'Ativa',
 }
@@ -110,7 +110,7 @@ export function InventoryProvider({ children }) {
         user_id: user.id,
         email: user.email || '',
         name: user.user_metadata?.name || '',
-        role: 'Gerente de Estoque',
+        role: 'Funcionário',
       }
       const { data: created, error: createError } = await supabase
         .from('profiles')
@@ -122,7 +122,7 @@ export function InventoryProvider({ children }) {
         name: created.name || '',
         email: created.email || user.email || '',
         phone: created.phone || '',
-        role: created.role || 'Gerente de Estoque',
+        role: created.role || 'Funcionário',
         memberSince: created.created_at?.slice(0, 10) || '',
         status: 'Ativa',
       })
@@ -133,7 +133,7 @@ export function InventoryProvider({ children }) {
       name: data.name || '',
       email: data.email || user.email || '',
       phone: data.phone || '',
-      role: data.role || 'Gerente de Estoque',
+      role: data.role || 'Funcionário',
       memberSince: data.created_at?.slice(0, 10) || '',
       status: 'Ativa',
     })
@@ -362,7 +362,7 @@ export function InventoryProvider({ children }) {
       name: nextProfile.name || null,
       email: nextProfile.email || user.email || null,
       phone: nextProfile.phone || null,
-      role: nextProfile.role || 'Gerente de Estoque',
+      
       updated_at: new Date().toISOString(),
     }
     const { data, error } = await supabase.from('profiles').upsert(payload, { onConflict: 'user_id' }).select('*').single()
@@ -372,7 +372,7 @@ export function InventoryProvider({ children }) {
       name: data.name || '',
       email: data.email || user.email || '',
       phone: data.phone || '',
-      role: data.role || 'Gerente de Estoque',
+      role: data.role || 'Funcionário',
       memberSince: data.created_at?.slice(0, 10) || profile.memberSince,
       status: 'Ativa',
     }
@@ -388,14 +388,14 @@ export function InventoryProvider({ children }) {
       const diff = exp ? Math.ceil((exp - now) / 86400000) : null
       if (exp && diff < 0) return { ...p, alertType: 'Vencido', alertTone: 'red', detail: 'Produto vencido', dateLabel: exp.toLocaleDateString('pt-BR') }
       if (low) return { ...p, alertType: 'Estoque baixo', alertTone: 'red', detail: `Estoque abaixo do mínimo · Mínimo: ${p.minStock} un`, dateLabel: '—' }
-      if (exp && diff <= 15) return { ...p, alertType: 'Validade próxima', alertTone: 'orange', detail: `Vence em ${diff} dias`, dateLabel: exp.toLocaleDateString('pt-BR') }
+      if (exp && diff <= 21) return { ...p, alertType: 'Validade próxima', alertTone: 'orange', detail: `Vence em ${diff} dias`, dateLabel: exp.toLocaleDateString('pt-BR') }
       return null
     }).filter(Boolean)
   }, [products])
 
   const bestSellers = useMemo(() => {
     const map = new Map()
-    exits.forEach((exit) => {
+    exits.filter(exit => exit.reason === 'Venda').forEach((exit) => {
       const key = String(exit.productId)
       const current = map.get(key) || { productId: exit.productId, name: exit.product, quantity: 0, value: 0 }
       current.quantity += Number(exit.quantity || 0)

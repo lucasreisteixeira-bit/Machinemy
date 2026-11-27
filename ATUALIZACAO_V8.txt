@@ -1,0 +1,7 @@
+MACHINEMY V8 — primeira etapa de melhorias após feedback
+
+Alterações: remoção da pesquisa geral, pesquisa de saída, validações de email e código (8 dígitos), aceite de termos na interface, ajustes de contraste e menu, sombra da logo, validade em 21 dias, motivos de saída e ranking de vendas, totais históricos de compras e vendas. Novos perfis são identificados como Funcionário; cargo não editável pela interface.
+
+IMPORTANTE: ainda não há autorização por cargo no servidor. O banco atual continua com permissões compartilhadas entre usuários autenticados. Não utilize com dados sensíveis antes de uma revisão das políticas RLS. A edição e exclusão de movimentações e o controle de lotes ainda não foram implementados; necessitam de operações transacionais e migração dos dados existentes. O aceite dos termos não fica registrado no banco e o texto é provisório. O alerta ainda usa validade por produto. Vendas antigas sem motivo exatamente Venda não entram nos relatórios de venda; não foram alteradas automaticamente. Totais financeiros não representam lucro.
+
+Instalação: npm install; npm run dev. Para GitHub Pages, mantenha os secrets VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY existentes e o workflow .github/workflows/deploy.yml. Faça backup do repositório antes de substituir arquivos. Nenhuma alteração no banco é necessária para esta etapa. Teste login, cadastro, tema, produtos, entradas, saídas e relatórios antes de publicar. Não inclua node_modules no GitHub.

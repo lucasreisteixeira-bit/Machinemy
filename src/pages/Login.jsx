@@ -11,6 +11,7 @@ export default function Login() {
   const { signIn, signUp, isAuthenticated, authLoading } = useInventory()
   const [mode, setMode] = useState('login')
   const [name, setName] = useState('')
+  const [accepted, setAccepted] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -28,6 +29,8 @@ export default function Login() {
       setError('Preencha e-mail e senha.')
       return
     }
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError('Informe um e-mail válido.'); return }
+    if (mode === 'signup' && !accepted) { setError('Aceite os termos de uso.'); return }
     if (password.length < 6) {
       setError('A senha precisa ter pelo menos 6 caracteres.')
       return
@@ -75,7 +78,7 @@ export default function Login() {
               <label htmlFor="email">E-mail</label>
               <div className="login-form__input-wrap">
                 <MailIcon />
-                <input id="email" type="email" placeholder="Digite seu e-mail" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+                <input id="email" type="email" maxLength={254} placeholder="Digite seu e-mail" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
               </div>
             </div>
 
@@ -90,6 +93,7 @@ export default function Login() {
               </div>
             </div>
 
+            {mode === 'signup' && <div className="terms"><details><summary>Termos e condições de uso</summary><p>Use o sistema apenas com autorização do estabelecimento. Mantenha sua senha em sigilo, registre informações corretas e não compartilhe dados de terceiros sem autorização. Os dados de cadastro e estoque são armazenados no Supabase para funcionamento do sistema.</p></details><label><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/> Li e aceito os termos de uso.</label></div>}
             {error && <p className="login-form__error">{error}</p>}
             {message && <p className="login-form__success">{message}</p>}
             <button type="submit" className="login-form__submit" disabled={submitting}>{submitting ? 'Aguarde...' : mode === 'signup' ? 'Criar conta' : 'Entrar'}</button>

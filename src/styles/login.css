@@ -269,3 +269,6 @@
 .login-form__secondary:hover { background: #fff2df; }
 .login-form__success { color: #1b7f3a; font-size: .92rem; margin: 0; }
 .login-form__submit:disabled { opacity: .65; cursor: wait; }
+
+.terms{font-size:13px;display:grid;gap:10px;color:var(--text-primary)}.terms details p{line-height:1.5;padding:8px 0}.terms summary{cursor:pointer;text-decoration:underline}.terms label{display:flex;align-items:center;gap:8px}.terms input{width:auto;height:auto}
+html[data-theme='dark'] .login-card,html[data-theme='dark'] .login-page,html[data-theme='dark'] .login-form__input-wrap{background:var(--surface);color:var(--text-primary)}

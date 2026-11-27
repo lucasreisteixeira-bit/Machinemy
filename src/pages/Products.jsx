@@ -88,7 +88,7 @@ export default function Products(){
   const submit=async e=>{
     e.preventDefault()
     setError('')
-    if(!form.name||!form.code)return
+    if(!form.name.trim()||!/^\d{8}$/.test(form.code)){setError('Informe o nome e um código com exatamente 8 números.');return}
 
     const normalized = {
       ...form,
@@ -123,7 +123,7 @@ export default function Products(){
   return <div className="page-shell">
     <div className="page-heading">
       <div><h1>▣ &nbsp; Produtos</h1><p>Veja e gerencie todos os produtos cadastrados no estoque.</p></div>
-      <div className="heading-actions"><button className="outline-btn">⌁ &nbsp; Filtros</button><button className="primary-btn" onClick={openNewProduct}>＋ Novo produto</button></div>
+      <div className="heading-actions"><button className="primary-btn" onClick={openNewProduct}>＋ Novo produto</button></div>
     </div>
 
     <div className="filters-row">
@@ -143,8 +143,8 @@ export default function Products(){
             <td><div className="product-cell">{p.image?<img src={p.image} alt=""/>:<span className="product-placeholder">▣</span>}<div><b>{p.name}</b><small>Marca: {p.brand||'—'}</small></div></div></td>
             <td>{p.code}</td><td>{p.category}</td><td><b className={p.stock<p.minStock?'negative':'positive'}>{p.stock} un</b></td><td>{p.minStock} un</td><td>{p.expiry?new Date(`${p.expiry}T00:00:00`).toLocaleDateString('pt-BR'):'—'}</td><td><span className={`badge ${p.status==='Ativo'?'badge--green':'badge--gray'}`}>{p.status}</span></td>
             <td className="actions-cell">
-              <button onClick={()=>setMenu(menu===p.id?null:p.id)}>⋮</button>
-              {menu===p.id&&<div className="kebab-menu">
+              <button onClick={e=>{const r=e.currentTarget.getBoundingClientRect();setMenu(menu?.id===p.id?null:{id:p.id,top:Math.max(8,Math.min(r.bottom,window.innerHeight-150)),left:Math.max(8,r.right-180)})}}>⋮</button>
+              {menu?.id===p.id&&<div className="kebab-menu" style={{position:'fixed',top:menu.top,left:menu.left,right:'auto',width:180}}>
                 <button onClick={()=>openEditProduct(p)}>Editar produto</button>
                 <button onClick={()=>{selectedId.current=p.id;fileRef.current?.click();setMenu(null)}}>Alterar imagem</button>
                 <button className="danger" onClick={async()=>{if(confirm(`Excluir ${p.name}?`)){try{await deleteProduct(p.id)}catch(err){alert(err.message||'Não foi possível excluir.')}}setMenu(null)}}>Excluir produto</button>
@@ -163,7 +163,7 @@ export default function Products(){
         <div className="form-grid form-grid--2">
           <label>Nome<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label>
           <label>Marca<input value={form.brand} onChange={e=>setForm({...form,brand:e.target.value})}/></label>
-          <label>Código<input value={form.code} onChange={e=>setForm({...form,code:e.target.value})}/></label>
+          <label>Código (8 números)<input inputMode="numeric" maxLength={8} value={form.code} onChange={e=>setForm({...form,code:e.target.value.replace(/\D/g,'').slice(0,8)})}/></label>
           <label>Categoria
             <select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>
               {CATEGORY_OPTIONS.map(c=><option key={c} value={c}>{c}</option>)}
